@@ -1,0 +1,21 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# PowerShell
+*.ps1xml
+*.pssc
+*.psrc
+
+# Build artifacts
+bin/
+obj/
+out/
+
+# Logs and temp
+*.log
+*.tmp
+temp/

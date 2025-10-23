@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PowerShell modules
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          Install-Module Pester -Scope CurrentUser -Force
+
+      - name: Lint with PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Invoke-ScriptAnalyzer -Path Scripts,Modules -Settings psscriptanalyzerSettings.psd1 -Recurse -Severity Error
+
+      - name: Run Pester tests
+        shell: pwsh
+        run: |
+          Invoke-Pester -CI
+
+      - name: PII guard
+        shell: pwsh
+        run: |
+          ./Tools/Detect-PII.ps1 -Path Scripts,Modules
